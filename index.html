@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MiddAmu — AI-фотостудия для селлеров</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://telegram.org"></script>
+    <script src="https://tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cloudflare.com">
     <script>
         tailwind.config = {
             theme: {
@@ -23,7 +23,6 @@
         * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
         body { background: #0A0E17; color: #E2E8F0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; overflow-x: hidden; }
         ::-webkit-scrollbar { width: 0; }
-
         /* Splash Screen */
         #splash {
             position: fixed; inset: 0; z-index: 9999;
@@ -32,7 +31,6 @@
             transition: opacity 0.8s ease;
         }
         #splash.fade-out { opacity: 0; pointer-events: none; }
-
         .monogram-svg { width: 140px; height: 140px; filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.5)); }
         .monogram-svg path {
             stroke: #3B82F6; stroke-width: 2.5; fill: none;
@@ -47,7 +45,6 @@
             50% { opacity: 1; }
             100% { stroke-dashoffset: 0; opacity: 1; }
         }
-
         .glow-effect {
             position: absolute;
             width: 200px; height: 200px;
@@ -60,7 +57,6 @@
             0%, 100% { transform: scale(1); opacity: 0.5; }
             50% { transform: scale(1.2); opacity: 0.8; }
         }
-
         .splash-title {
             font-size: 1.8rem; font-weight: 700; letter-spacing: 0.2em;
             color: #E2E8F0; margin-top: 1.5rem;
@@ -79,17 +75,14 @@
         }
         @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
         .splash-title, .splash-line { transform: translateY(15px); }
-
         /* Tab transitions */
         .tab-content { display: none; animation: fadeIn 0.3s ease; }
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
         /* Bottom nav */
         .nav-btn.active { color: #3B82F6; }
         .nav-btn.active .nav-indicator { opacity: 1; transform: scaleX(1); }
         .nav-indicator { width: 24px; height: 2px; background: #3B82F6; border-radius: 2px; opacity: 0; transform: scaleX(0); transition: all 0.3s ease; }
-
         /* Cards */
         .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
         .model-card {
@@ -98,6 +91,9 @@
             aspect-ratio: 3/4; cursor: pointer; transition: transform 0.2s;
         }
         .model-card:active { transform: scale(0.97); }
+        .model-card img.card-photo {
+            width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+        }
         .model-card .placeholder {
             width: 100%; height: 100%;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -113,7 +109,6 @@
         }
         .watermark-text { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; color: rgba(255,255,255,0.7); transform: rotate(-15deg); }
         .lock-icon { font-size: 1.5rem; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
-
         /* Filter pills */
         .filter-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
         .filter-scroll::-webkit-scrollbar { display: none; }
@@ -124,34 +119,49 @@
             white-space: nowrap;
         }
         .pill.active { background: #1E40AF; border-color: #3B82F6; color: #fff; }
-
         /* Modal */
         .modal-overlay {
             position: fixed; inset: 0; z-index: 1000;
             background: rgba(0,0,0,0.85); backdrop-filter: blur(6px);
             display: flex; align-items: center; justify-content: center;
-            padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
         }
         .modal-overlay.show { opacity: 1; pointer-events: all; }
         .modal-box {
             background: #131A29; border: 1px solid #1E293B; border-radius: 16px;
-            width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto;
+            width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto;
             transform: scale(0.9); transition: transform 0.3s;
         }
         .modal-overlay.show .modal-box { transform: scale(1); }
-
         /* Poses grid */
         .poses-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
         .pose-card {
-            aspect-ratio: 3/4; border-radius: 8px; overflow: hidden;
+            aspect-ratio: 3/4; border-radius: 10px; overflow: hidden;
             border: 1px solid #1E293B; position: relative;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .pose-card.wide-card {
+            grid-column: span 2;
+            aspect-ratio: 4/3;
+        }
+        .pose-card img {
+            width: 100%; height: 100%; object-fit: cover; object-position: top center;
         }
         .pose-card .pose-label {
             position: absolute; bottom: 0; left: 0; right: 0;
-            background: rgba(0,0,0,0.7); padding: 4px;
-            font-size: 0.6rem; text-align: center; color: #94A3B8;
+            background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+            padding: 14px 6px 5px;
+            font-size: 0.65rem; font-weight: 500; text-align: center; color: #E2E8F0;
         }
-
+        .pose-dl-btn {
+            position: absolute; top: 6px; right: 6px; z-index: 5;
+            width: 26px; height: 26px; border-radius: 8px;
+            background: rgba(10, 14, 23, 0.75); border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #fff; font-size: 0.65rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; backdrop-filter: blur(4px);
+        }
+        .pose-dl-btn:active { transform: scale(0.9); }
         /* Accordion */
         .faq-item { border: 1px solid #1E293B; border-radius: 12px; overflow: hidden; margin-bottom: 8px; }
         .faq-question {
@@ -161,7 +171,6 @@
         .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; background: #0F1520; }
         .faq-answer.open { max-height: 300px; }
         .faq-answer-inner { padding: 12px 16px; font-size: 0.8rem; color: #94A3B8; line-height: 1.6; }
-
         /* Range slider */
         input[type="range"] {
             -webkit-appearance: none; width: 100%; height: 6px;
@@ -172,1039 +181,717 @@
             background: #3B82F6; border-radius: 50%; cursor: pointer;
             box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
         }
-
         /* Toast */
         #toast {
             position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
             background: #1E40AF; color: #fff; padding: 10px 20px; border-radius: 20px;
-            font-size: 0.8rem; opacity: 0; transition: all 0.3s; z-index: 2000; pointer-events: none;
+            font-size: 0.8rem; opacity: 0; transition: all 0.3s; z-index: 3000; pointer-events: none;
+            white-space: nowrap;
         }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-        /* Toggle switch */
-        .toggle-container { display: flex; background: #0F1520; border-radius: 10px; padding: 3px; border: 1px solid #1E293B; }
-        .toggle-btn { flex: 1; padding: 8px 6px; text-align: center; font-size: 0.7rem; border-radius: 8px; cursor: pointer; transition: all 0.2s; color: #64748B; }
-        .toggle-btn.active { background: #1E40AF; color: #fff; }
-
         /* Gradient placeholders */
         .grad-1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
         .grad-2 { background: linear-gradient(135deg, #1a1a2e 0%, #2d1b3d 50%, #1a0a2e 100%); }
         .grad-3 { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); }
-        .grad-4 { background: linear-gradient(135deg, #1a1a2e 0%, #1b2838 50%, #0d1b2a 100%); }
-        .grad-5 { background: linear-gradient(135deg, #141e30 0%, #243b55 50%, #141e30 100%); }
-        .grad-6 { background: linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #2d1b69 100%); }
-        .grad-7 { background: linear-gradient(135deg, #1a0a0a 0%, #2d1b1b 50%, #1a0a2e 100%); }
-        .grad-8 { background: linear-gradient(135deg, #0a1a0a 0%, #1b2d1b 50%, #0a2e1a 100%); }
-        .grad-9 { background: linear-gradient(135deg, #1e1e3f 0%, #2a2a5a 50%, #1e1e3f 100%); }
-        .grad-10 { background: linear-gradient(135deg, #2d1b4e 0%, #4a2c6e 50%, #2d1b4e 100%); }
-        .grad-11 { background: linear-gradient(135deg, #1b3a4b 0%, #2d5a6e 50%, #1b3a4b 100%); }
-        .grad-12 { background: linear-gradient(135deg, #3d2a1a 0%, #5a4030 50%, #3d2a1a 100%); }
-
-        .badge-free {
-            position: absolute; top: 8px; left: 8px; z-index: 5;
-            background: #059669; color: #fff; font-size: 0.6rem; font-weight: 700;
-            padding: 3px 8px; border-radius: 6px;
-        }
-
-        .refresh-btn {
-            width: 28px; height: 28px; border-radius: 8px;
-            background: #131A29; border: 1px solid #1E293B;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: all 0.2s;
-        }
-        .refresh-btn:active { transform: scale(0.9); }
-        .refresh-btn i { color: #3B82F6; font-size: 0.7rem; }
-    </style>
-</head>
-<body>
-
-<!-- SPLASH SCREEN -->
-<div id="splash">
-    <div class="glow-effect"></div>
-    <svg class="monogram-svg" viewBox="0 0 120 120">
-        <!-- M letter geometric -->
-        <path d="M 20 95 L 20 35 L 40 65 L 60 35 L 60 95" />
-        <!-- A letter geometric, interwoven -->
-        <path class="inner" d="M 55 95 L 75 35 L 95 95 M 62 72 L 88 72" />
-        <!-- Connecting diamond accent -->
-        <path class="diamond" d="M 58 20 L 62 24 L 58 28 L 54 24 Z" style="stroke-dasharray:20;stroke-dashoffset:20;" />
-    </svg>
-    <div class="splash-title">MiddAmu</div>
-    <div class="splash-line"></div>
-</div>
-
-<!-- MAIN APP -->
-<div id="app" class="min-h-screen pb-20 opacity-0 transition-opacity duration-500">
-
-    <!-- HEADER -->
-    <header class="sticky top-0 z-50 bg-dark-bg/95 backdrop-blur-md border-b border-dark-border px-4 py-3">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <!-- Mini logo -->
-                <svg width="32" height="32" viewBox="0 0 120 120">
-                    <path d="M 20 95 L 20 35 L 40 65 L 60 35 L 60 95" stroke="#3B82F6" stroke-width="4" fill="none"/>
-                    <path d="M 55 95 L 75 35 L 95 95 M 62 72 L 88 72" stroke="#3B82F6" stroke-width="4" fill="none"/>
-                </svg>
-                <span class="text-sm font-bold tracking-wide">MiddAmu</span>
-                <button class="refresh-btn" onclick="restartSplash()" title="Посмотреть заставку">
-                    <i class="fa-solid fa-rotate-right"></i>
-                </button>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs text-slate-400 bg-dark-card border border-dark-border px-2 py-1 rounded-lg">
-                    <i class="fa-solid fa-crown text-amber-400 text-[10px] mr-1"></i>Базовый
-                </span>
-                <button onclick="showPaywall()" class="text-[10px] bg-brand-electric text-white px-2 py-1 rounded-lg font-medium">
-                    Полный доступ
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- TAB 1: КАТАЛОГ -->
-    <div id="tab-catalog" class="tab-content active px-4 pt-4">
-        <!-- Filters -->
-        <div class="filter-scroll mb-4">
-            <div class="pill active" onclick="filterCards(this, 'all')">Все (60)</div>
-            <div class="pill" onclick="filterCards(this, 'asia')">Модели: Азия (12)</div>
-            <div class="pill" onclick="filterCards(this, 'slavic')">Модели: Славянские (12)</div>
-            <div class="pill" onclick="filterCards(this, 'plus')">Plus-Size (8)</div>
-            <div class="pill" onclick="filterCards(this, 'male')">Мужские (8)</div>
-            <div class="pill" onclick="filterCards(this, 'location')">Локации (20)</div>
-        </div>
-
-        <!-- Card Grid -->
-        <div class="card-grid">
-            <!-- АЗИАТСКИЕ МОДЕЛИ -->
-            <div class="model-card" onclick="openModelModal('Амина', 'Азиатская', '168 см', '44-46', 'asia')" data-type="asia">
-                <div class="placeholder grad-1">
-                    <i class="fa-solid fa-person"></i>
-                    <span class="model-name">Амина</span>
-                </div>
-                <span class="badge-free">БЕСПЛАТНО</span>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
-                    <p class="text-[11px] font-medium">Амина</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 168 см • 44-46</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Зарина', 'Азиатская', '172 см', '42-44', 'asia')" data-type="asia">
-                <div class="placeholder grad-9">
-                    <i class="fa-solid fa-person"></i>
-                    <span class="model-name">Зарина</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Зарина</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 172 см • 42-44</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Ли На', 'Азиатская', '165 см', '44-46', 'asia')" data-type="asia">
-                <div class="placeholder grad-3">
-                    <i class="fa-solid fa-person"></i>
-                    <span class="model-name">Ли На</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Ли На</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 165 см • 44-46</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Юки', 'Азиатская', '170 см', '42-44', 'asia')" data-type="asia">
-                <div class="placeholder grad-10">
-                    <i class="fa-solid fa-person"></i>
-                    <span class="model-name">Юки</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Юки</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 170 см • 42-44</p>
-                </div>
-            </div>
-
-            <!-- СЛАВЯНСКИЕ МОДЕЛИ -->
-            <div class="model-card" onclick="openModelModal('Елена', 'Славянская', '175 см', '44-46', 'slavic')" data-type="slavic">
-                <div class="placeholder grad-2">
-                    <i class="fa-solid fa-person-dress"></i>
-                    <span class="model-name">Елена</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Елена</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 175 см • 44-46</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Виктория', 'Славянская', '178 см', '42-44', 'slavic')" data-type="slavic">
-                <div class="placeholder grad-5">
-                    <i class="fa-solid fa-person-dress"></i>
-                    <span class="model-name">Виктория</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Виктория</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 178 см • 42-44</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Анастасия', 'Славянская', '173 см', '46-48', 'slavic')" data-type="slavic">
-                <div class="placeholder grad-6">
-                    <i class="fa-solid fa-person-dress"></i>
-                    <span class="model-name">Анастасия</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Анастасия</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 173 см • 46-48</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Мария', 'Славянская', '170 см', '44-46', 'slavic')" data-type="slavic">
-                <div class="placeholder grad-8">
-                    <i class="fa-solid fa-person-dress"></i>
-                    <span class="model-name">Мария</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Мария</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 170 см • 44-46</p>
-                </div>
-            </div>
-
-            <!-- PLUS-SIZE МОДЕЛИ -->
-            <div class="model-card" onclick="openModelModal('Дарья', 'Plus-Size', '170 см', '50-52', 'plus')" data-type="plus">
-                <div class="placeholder grad-4">
-                    <i class="fa-solid fa-person-dress"></i>
-                    <span class="model-name">Дарья</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Дарья</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 170 см • 50-52</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Ольга', 'Plus-Size', '168 см', '52-54', 'plus')" data-type="plus">
-                <div class="placeholder grad-7">
-                    <i class="fa-solid fa-person-dress"></i>
-                    <span class="model-name">Ольга</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Ольга</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 168 см • 52-54</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Светлана', 'Plus-Size', '172 см', '54-56', 'plus')" data-type="plus">
-                <div class="placeholder grad-11">
-                    <i class="fa-solid fa-person-dress"></i>
-                    <span class="model-name">Светлана</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Светлана</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 172 см • 54-56</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Ирина', 'Plus-Size', '169 см', '50-52', 'plus')" data-type="plus">
-                <div class="placeholder grad-12">
-                    <i class="fa-solid fa-person-dress"></i>
-                    <span class="model-name">Ирина</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Ирина</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 169 см • 50-52</p>
-                </div>
-            </div>
-
-            <!-- МУЖСКИЕ МОДЕЛИ -->
-            <div class="model-card" onclick="openModelModal('Тимур', 'Мужская', '185 см', '48-50', 'male')" data-type="male">
-                <div class="placeholder grad-7">
-                    <i class="fa-solid fa-person"></i>
-                    <span class="model-name">Тимур</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Тимур</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 185 см • 48-50</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Александр', 'Мужская', '182 см', '50-52', 'male')" data-type="male">
-                <div class="placeholder grad-3">
-                    <i class="fa-solid fa-person"></i>
-                    <span class="model-name">Александр</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Александр</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 182 см • 50-52</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Дмитрий', 'Мужская', '188 см', '48-50', 'male')" data-type="male">
-                <div class="placeholder grad-9">
-                    <i class="fa-solid fa-person"></i>
-                    <span class="model-name">Дмитрий</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Дмитрий</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 188 см • 48-50</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="openModelModal('Руслан', 'Мужская', '180 см', '52-54', 'male')" data-type="male">
-                <div class="placeholder grad-10">
-                    <i class="fa-solid fa-person"></i>
-                    <span class="model-name">Руслан</span>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Руслан</p>
-                    <p class="text-[9px] text-slate-400">4 позы • 180 см • 52-54</p>
-                </div>
-            </div>
-
-            <!-- ЛОКАЦИИ -->
-            <div class="model-card" onclick="openFreeModal()" data-type="location">
-                <div class="placeholder grad-4">
-                    <i class="fa-solid fa-mountain-sun"></i>
-                </div>
-                <span class="badge-free">БЕСПЛАТНО</span>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
-                    <p class="text-[11px] font-medium">Минималистичная студия #1</p>
-                    <p class="text-[9px] text-slate-400">Белый фон • HD</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="showPaywall()" data-type="location">
-                <div class="placeholder grad-6">
-                    <i class="fa-solid fa-city"></i>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Улицы города #1</p>
-                    <p class="text-[9px] text-slate-400">Урбан • HD</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="showPaywall()" data-type="location">
-                <div class="placeholder grad-12">
-                    <i class="fa-solid fa-couch"></i>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Домашний интерьер #1</p>
-                    <p class="text-[9px] text-slate-400">Уют • HD</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="showPaywall()" data-type="location">
-                <div class="placeholder grad-11">
-                    <i class="fa-solid fa-mug-hot"></i>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Кофейня #1</p>
-                    <p class="text-[9px] text-slate-400">Lifestyle • HD</p>
-                </div>
-            </div>
-
-            <div class="model-card" onclick="showPaywall()" data-type="location">
-                <div class="placeholder grad-8">
-                    <i class="fa-solid fa-tree"></i>
-                </div>
-                <div class="watermark-overlay">
-                    <i class="fa-solid fa-lock lock-icon"></i>
-                    <span class="watermark-text">MIDDAMU PREVIEW</span>
-                </div>
-                <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent z-10">
-                    <p class="text-[11px] font-medium">Природа #1</p>
-                    <p class="text-[9px] text-slate-400">Дневной свет • HD</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 2: ОБУЧЕНИЕ И БОНУС -->
-    <div id="tab-learn" class="tab-content px-4 pt-4">
-        <!-- Toggle -->
-        <div class="toggle-container mb-4">
-            <div class="toggle-btn active" onclick="toggleLearnMode(this, 'locked')">
-                <i class="fa-solid fa-lock text-[10px] mr-1"></i> Заблокировано
-            </div>
-            <div class="toggle-btn" onclick="toggleLearnMode(this, 'preview')">
-                <i class="fa-solid fa-eye text-[10px] mr-1"></i> Предпросмотр
-            </div>
-        </div>
-
-        <!-- Locked state -->
-        <div id="learn-locked" class="text-center py-10">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-dark-card border border-dark-border flex items-center justify-center">
-                <i class="fa-solid fa-lock text-2xl text-slate-500"></i>
-            </div>
-            <h3 class="text-base font-semibold mb-2">Доступно после покупки</h3>
-            <p class="text-xs text-slate-400 mb-4 px-4">Видеоуроки, библиотека промптов и бонусы от партнёров откроются после получения полного доступа</p>
-            <button onclick="showPaywall()" class="bg-brand-electric text-white px-5 py-2.5 rounded-xl text-sm font-medium">
-                <i class="fa-solid fa-unlock mr-1"></i> Открыть полный доступ — 2 900 ₽
-            </button>
-        </div>
-
-        <!-- Preview state -->
-        <div id="learn-preview" class="hidden">
-            <!-- Video lessons -->
-            <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-play-circle text-brand-electric"></i> Видеоуроки
-            </h3>
-            <div class="space-y-3 mb-6">
-                <div class="bg-dark-card border border-dark-border rounded-xl p-3 flex items-center gap-3">
-                    <div class="w-14 h-14 rounded-lg grad-1 flex items-center justify-center flex-shrink-0">
-                        <i class="fa-solid fa-play text-brand-electric"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs font-medium">Урок 1: Как правильно вырезать одежду</p>
-                        <p class="text-[10px] text-slate-400 mt-0.5">3 мин • Основы подготовки</p>
-                    </div>
-                    <i class="fa-solid fa-chevron-right text-slate-500 text-xs"></i>
-                </div>
-                <div class="bg-dark-card border border-dark-border rounded-xl p-3 flex items-center gap-3">
-                    <div class="w-14 h-14 rounded-lg grad-3 flex items-center justify-center flex-shrink-0">
-                        <i class="fa-solid fa-play text-brand-electric"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs font-medium">Урок 2: Настройка света и теней</p>
-                        <p class="text-[10px] text-slate-400 mt-0.5">4 мин • Работа со светом</p>
-                    </div>
-                    <i class="fa-solid fa-chevron-right text-slate-500 text-xs"></i>
-                </div>
-                <div class="bg-dark-card border border-dark-border rounded-xl p-3 flex items-center gap-3">
-                    <div class="w-14 h-14 rounded-lg grad-6 flex items-center justify-center flex-shrink-0">
-                        <i class="fa-solid fa-play text-brand-electric"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs font-medium">Урок 3: Оживление модели в видео для WB и Uzum</p>
-                        <p class="text-[10px] text-slate-400 mt-0.5">5 мин • Видео-контент</p>
-                    </div>
-                    <i class="fa-solid fa-chevron-right text-slate-500 text-xs"></i>
-                </div>
-            </div>
-
-            <!-- Prompts library -->
-            <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-wand-magic-sparkles text-brand-electric"></i> Библиотека промптов
-            </h3>
-            <div class="space-y-3 mb-6">
-                <div class="bg-dark-card border border-dark-border rounded-xl p-3">
-                    <p class="text-[10px] text-brand-electric font-medium mb-1">Промпт #1 — Студийная съёмка</p>
-                    <p class="text-xs text-slate-300 leading-relaxed mb-2">Professional studio photography, soft box lighting, model wearing [ITEM], clean white background, fashion e-commerce, 3:4 aspect ratio, high resolution, sharp details</p>
-                    <button onclick="copyPrompt(this)" class="text-[10px] bg-brand-primary/30 text-brand-electric px-3 py-1.5 rounded-lg font-medium">
-                        <i class="fa-regular fa-copy mr-1"></i>Скопировать промпт
-                    </button>
-                </div>
-                <div class="bg-dark-card border border-dark-border rounded-xl p-3">
-                    <p class="text-[10px] text-brand-electric font-medium mb-1">Промпт #2 — Уличная локация</p>
-                    <p class="text-xs text-slate-300 leading-relaxed mb-2">Urban street fashion photography, golden hour lighting, model wearing [ITEM], modern city background with bokeh, lifestyle editorial, 3:4 aspect ratio, natural colors</p>
-                    <button onclick="copyPrompt(this)" class="text-[10px] bg-brand-primary/30 text-brand-electric px-3 py-1.5 rounded-lg font-medium">
-                        <i class="fa-regular fa-copy mr-1"></i>Скопировать промпт
-                    </button>
-                </div>
-                <div class="bg-dark-card border border-dark-border rounded-xl p-3">
-                    <p class="text-[10px] text-brand-electric font-medium mb-1">Промпт #3 — Lifestyle / Маркетплейс</p>
-                    <p class="text-xs text-slate-300 leading-relaxed mb-2">E-commerce product photography, model wearing [ITEM], minimalist interior, warm ambient light, marketplace ready, 3:4 ratio, ultra HD, no watermarks</p>
-                    <button onclick="copyPrompt(this)" class="text-[10px] bg-brand-primary/30 text-brand-electric px-3 py-1.5 rounded-lg font-medium">
-                        <i class="fa-regular fa-copy mr-1"></i>Скопировать промпт
-                    </button>
-                </div>
-            </div>
-
-            <!-- Partner block -->
-            <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-gift text-amber-400"></i> Партнёрский бонус
-            </h3>
-            <div class="bg-gradient-to-br from-brand-primary/20 to-brand-electric/10 border border-brand-electric/30 rounded-xl p-4 mb-4">
-                <div class="flex items-center gap-2 mb-2">
-                    <span class="text-lg">🎁</span>
-                    <span class="text-xs font-bold text-brand-electric">Givon AI — Партнёр</span>
-                </div>
-                <p class="text-xs text-slate-300 leading-relaxed mb-3">
-                    Заберите скидку и стартовые токены на генерацию в Givon AI по нашей закрытой партнерской ссылке
-                </p>
-                <a href="https://givon.ai" target="_blank" class="inline-flex items-center gap-1.5 bg-brand-electric text-white px-4 py-2 rounded-xl text-xs font-medium">
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Перейти в Givon AI
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 3: ПОД КЛЮЧ (AGENCY) -->
-    <div id="tab-agency" class="tab-content px-4 pt-4">
-        <div class="text-center mb-6">
-            <h2 class="text-lg font-bold mb-2">Нет времени разбираться?</h2>
-            <p class="text-sm text-brand-electric font-medium">Отснимем вашу коллекцию за 24 часа</p>
-        </div>
-
-        <!-- Calculator -->
-        <div class="bg-dark-card border border-dark-border rounded-2xl p-5 mb-5">
-            <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
-                <i class="fa-solid fa-calculator text-brand-electric"></i> Калькулятор стоимости
-            </h3>
-
-            <div class="mb-4">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs text-slate-400">Количество артикулов:</span>
-                    <span id="slider-value" class="text-sm font-bold text-brand-electric">1 шт.</span>
-                </div>
-                <input type="range" id="articles-slider" min="1" max="20" value="1" oninput="calculatePrice()">
-                <div class="flex justify-between text-[10px] text-slate-500 mt-1">
-                    <span>1</span>
-                    <span>5</span>
-                    <span>10</span>
-                    <span>15</span>
-                    <span>20</span>
-                </div>
-            </div>
-
-            <div class="bg-dark-bg rounded-xl p-4 border border-dark-border">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs text-slate-400">Цена за артикул:</span>
-                    <span id="price-per-item" class="text-sm font-medium">3 500 ₽</span>
-                </div>
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs text-slate-400">Количество:</span>
-                    <span id="items-count" class="text-sm font-medium">1 шт.</span>
-                </div>
-                <div class="border-t border-dark-border my-2 pt-2"></div>
-                <div class="flex justify-between items-center">
-                    <span class="text-sm font-semibold">Итого:</span>
-                    <span id="total-price" class="text-xl font-bold text-brand-electric">3 500 ₽</span>
-                </div>
-                <div id="discount-badge" class="hidden mt-2">
-                    <span class="inline-flex items-center gap-1 text-[10px] bg-green-500/20 text-green-400 px-2 py-1 rounded-lg">
-                        <i class="fa-solid fa-tag"></i> Выгода: <span id="savings">0</span> ₽
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <!-- What's included -->
-        <div class="bg-dark-card border border-dark-border rounded-2xl p-5 mb-5">
-            <h3 class="text-sm font-semibold mb-3">Что входит:</h3>
-            <div class="space-y-2">
-                <div class="flex items-center gap-2 text-xs">
-                    <i class="fa-solid fa-check text-green-400 text-[10px]"></i>
-                    <span>AI-модель подобранная под вашу ЦА</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs">
-                    <i class="fa-solid fa-check text-green-400 text-[10px]"></i>
-                    <span>4 позы на каждый артикул</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs">
-                    <i class="fa-solid fa-check text-green-400 text-[10px]"></i>
-                    <span>Профессиональная ретушь и цвет</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs">
-                    <i class="fa-solid fa-check text-green-400 text-[10px]"></i>
-                    <span>Формат 3:4 для WB, Ozon, Uzum</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs">
-                    <i class="fa-solid fa-check text-green-400 text-[10px]"></i>
-                    <span>Готовность за 24 часа</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- CTA Button -->
-        <a href="https://t.me" target="_blank" class="block w-full bg-brand-electric text-white text-center py-3.5 rounded-xl text-sm font-semibold mb-4 hover:bg-brand-primary transition-colors">
-            <i class="fa-solid fa-paper-plane mr-2"></i>Отправить фото товара менеджеру
-        </a>
-        <p class="text-center text-[10px] text-slate-500">Ответим в Telegram в течение 15 минут</p>
-    </div>
-
-    <!-- TAB 4: FAQ -->
-    <div id="tab-faq" class="tab-content px-4 pt-4">
-        <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
-            <i class="fa-solid fa-circle-question text-brand-electric"></i> Частые вопросы
-        </h2>
-
-        <div class="space-y-2">
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <span>Чем ваши модели лучше обычной генерации в ChatGPT?</span>
-                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
-                </div>
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        В отличие от ChatGPT, наши модели обеспечивают <strong>полную консистентность лица</strong> — одно и то же лицо во всех 4 позах. Мы сохраняем точную геометрию вашей одежды без искажений, а каждая модель проходит ручную проверку качества. Результат — профессиональные фото, готовые для загрузки на маркетплейсы без доработок.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <span>Подойдут ли фото для Wildberries, Ozon и Uzum Market?</span>
-                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
-                </div>
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        Да! Все фотографии создаются в формате <strong>3:4</strong> и высоком HD-разрешении без сжатия. Это полностью соответствует требованиям WB, Ozon и Uzum Market. Файлы поставляются в оригинальном качестве — никаких артефактов, пикселизации или водяных знаков после оплаты.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <span>Как я получу файлы после оплаты?</span>
-                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
-                </div>
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        Сразу после оплаты вы получаете <strong>мгновенный доступ</strong> в закрытый Telegram-архив с оригиналами без водяных знаков, видеоуроками и библиотекой промптов. Все файлы доступны для скачивания 24/7. Также вы получаете обновления каталога моделей и локаций.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <span>Нужен ли мне VPN или зарубежная карта для работы?</span>
-                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
-                </div>
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        Нет! Всё работает через российский сервис <strong>Givon AI</strong> с оплатой картами РФ. Вам не нужен VPN, зарубежная карта или сложные регистрации. Просто оплачиваете через Telegram Stars / Tribute и сразу получаете доступ.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <span>Что делать, если я не хочу делать карточки сам?</span>
-                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
-                </div>
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        Воспользуйтесь услугой <strong>«Под ключ»</strong> во вкладке Agency! Просто отправьте фото товара нашему менеджеру в Telegram — мы подберём модель, локацию и позы, отснимем всю коллекцию за 24 часа и отдадим готовые карточки для маркетплейсов. Вам останется только загрузить их в личный кабинет.
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Support CTA -->
-        <div class="mt-6 text-center">
-            <p class="text-xs text-slate-400 mb-3">Остались вопросы?</p>
-            <a href="https://t.me" target="_blank" class="inline-flex items-center gap-2 bg-dark-card border border-dark-border px-4 py-2.5 rounded-xl text-xs font-medium text-brand-electric">
-                <i class="fa-brands fa-telegram"></i> Написать в поддержку
-            </a>
-        </div>
-    </div>
-</div>
-
-<!-- BOTTOM NAVIGATION -->
-<nav class="fixed bottom-0 left-0 right-0 z-50 bg-dark-bg/95 backdrop-blur-md border-t border-dark-border">
-    <div class="flex justify-around items-center py-2 max-w-lg mx-auto">
-        <button class="nav-btn active flex flex-col items-center gap-1 py-1 px-3" onclick="switchTab('catalog')">
-            <i class="fa-solid fa-grid-2 text-lg"></i>
-            <span class="text-[10px]">Каталог</span>
-            <div class="nav-indicator"></div>
-        </button>
-        <button class="nav-btn flex flex-col items-center gap-1 py-1 px-3" onclick="switchTab('learn')">
-            <i class="fa-solid fa-graduation-cap text-lg"></i>
-            <span class="text-[10px]">Обучение</span>
-            <div class="nav-indicator"></div>
-        </button>
-        <button class="nav-btn flex flex-col items-center gap-1 py-1 px-3" onclick="switchTab('agency')">
-            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
-            <span class="text-[10px]">Под ключ</span>
-            <div class="nav-indicator"></div>
-        </button>
-        <button class="nav-btn flex flex-col items-center gap-1 py-1 px-3" onclick="switchTab('faq')">
-            <i class="fa-solid fa-circle-question text-lg"></i>
-            <span class="text-[10px]">FAQ</span>
-            <div class="nav-indicator"></div>
-        </button>
-    </div>
-</nav>
-
-<!-- MODAL: FREE PHOTO -->
-<div id="modal-free" class="modal-overlay" onclick="closeModal(event, 'modal-free')">
-    <div class="modal-box p-5" onclick="event.stopPropagation()">
-        <div class="flex justify-between items-center mb-4">
-            <h3 class="text-sm font-bold">Тестовое фото</h3>
-            <button onclick="closeModalById('modal-free')" class="text-slate-400 text-lg">&times;</button>
-        </div>
-        <div class="w-full aspect-[3/4] rounded-xl grad-1 flex items-center justify-center mb-4">
-            <i class="fa-solid fa-image text-4xl text-slate-600"></i>
-        </div>
-        <p class="text-xs text-slate-400 text-center mb-4">Это бесплатное тестовое фото без водяного знака</p>
-        <button onclick="showToast('Скачивание начато!')" class="w-full bg-green-600 text-white py-3 rounded-xl text-sm font-semibold">
-            <i class="fa-solid fa-download mr-2"></i>Скачать тестовое фото
-        </button>
-    </div>
-</div>
-
-<!-- MODAL: MODEL POSES -->
-<div id="modal-model" class="modal-overlay" onclick="closeModal(event, 'modal-model')">
-    <div class="modal-box p-5" onclick="event.stopPropagation()">
-        <div class="flex justify-between items-center mb-4">
-            <div>
-                <h3 id="model-name" class="text-sm font-bold">Имя модели</h3>
-                <p id="model-type" class="text-[10px] text-slate-400">Тип модели</p>
-            </div>
-            <button onclick="closeModalById('modal-model')" class="text-slate-400 text-lg">&times;</button>
-        </div>
-
-        <!-- Model params -->
-        <div class="bg-dark-bg rounded-xl p-3 mb-4 border border-dark-border">
-            <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-400">Рост:</span>
-                <span id="model-height" class="font-medium">170 см</span>
-            </div>
-            <div class="flex justify-between text-xs">
-                <span class="text-slate-400">Размер одежды:</span>
-                <span id="model-size" class="font-medium">44-46</span>
-            </div>
-        </div>
-
-        <!-- 4 Poses -->
-        <h4 class="text-xs font-semibold mb-2 text-slate-300">4 ракурса модели:</h4>
-        <div class="poses-grid mb-4">
-            <div class="pose-card grad-1">
-                <i class="fa-solid fa-user text-2xl text-slate-600"></i>
-                <div class="pose-label">1. Анфас</div>
-            </div>
-            <div class="pose-card grad-2">
-                <i class="fa-solid fa-user text-2xl text-slate-600"></i>
-                <div class="pose-label">2. Полуоборот 45°</div>
-            </div>
-            <div class="pose-card grad-3">
-                <i class="fa-solid fa-person-walking text-2xl text-slate-600"></i>
-                <div class="pose-label">3. В движении</div>
-            </div>
-            <div class="pose-card grad-4">
-                <i class="fa-solid fa-user text-2xl text-slate-600"></i>
-                <div class="pose-label">4. Со спины</div>
-            </div>
-        </div>
-
-        <button onclick="showPaywall()" class="w-full bg-brand-electric text-white py-3 rounded-xl text-sm font-semibold">
-            <i class="fa-solid fa-unlock mr-2"></i>Получить все 4 позы — 2 900 ₽
-        </button>
-    </div>
-</div>
-
-<!-- MODAL: PAYWALL -->
-<div id="modal-paywall" class="modal-overlay" onclick="closeModal(event, 'modal-paywall')">
-    <div class="modal-box p-5" onclick="event.stopPropagation()">
-        <div class="flex justify-between items-center mb-4">
-            <h3 class="text-sm font-bold">Полный доступ</h3>
-            <button onclick="closeModalById('modal-paywall')" class="text-slate-400 text-lg">&times;</button>
-        </div>
-
-        <div class="text-center mb-5">
-            <div class="text-3xl font-bold text-brand-electric mb-1">2 900 ₽</div>
-            <p class="text-xs text-slate-400">Единоразовая оплата • Навсегда</p>
-        </div>
-
-        <div class="space-y-2 mb-5">
-            <div class="flex items-start gap-2 text-xs">
-                <i class="fa-solid fa-check text-green-400 mt-0.5"></i>
-                <span><strong>40 консистентных моделей</strong> в 4 позах каждая (азиатские, славянские, plus-size, мужские)</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs">
-                <i class="fa-solid fa-check text-green-400 mt-0.5"></i>
-                <span><strong>20 локаций</strong> — студия, город, природа, интерьер, кофейня</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs">
-                <i class="fa-solid fa-check text-green-400 mt-0.5"></i>
-                <span><strong>3 видеоурока</strong> по работе с одеждой и генерацией</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs">
-                <i class="fa-solid fa-check text-green-400 mt-0.5"></i>
-                <span><strong>Библиотека промптов</strong> — готовые шаблоны для генерации</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs">
-                <i class="fa-solid fa-check text-green-400 mt-0.5"></i>
-                <span><strong>HD-файлы без водяных знаков</strong> в формате 3:4 для маркетплейсов</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs">
-                <i class="fa-solid fa-check text-green-400 mt-0.5"></i>
-                <span><strong>Бонус:</strong> токены на генерацию в Givon AI</span>
-            </div>
-        </div>
-
-        <button onclick="processPayment()" class="w-full bg-brand-electric text-white py-3.5 rounded-xl text-sm font-bold mb-3">
-            <i class="fa-solid fa-star mr-2"></i>Оплатить через Telegram Stars
-        </button>
-        <button onclick="processPayment()" class="w-full bg-dark-bg border border-dark-border text-slate-300 py-3 rounded-xl text-xs font-medium">
-            <i class="fa-brands fa-telegram mr-1"></i>Оплатить через Tribute
-        </button>
-        <p class="text-center text-[10px] text-slate-500 mt-3">Мгновенный доступ после оплаты</p>
-    </div>
-</div>
-
-<!-- TOAST -->
-<div id="toast"></div>
-
-<script>
-    // ===== TELEGRAM WEB APP INIT =====
-    if (window.Telegram && window.Telegram.WebApp) {
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-        tg.ready();
-        document.body.style.setProperty('--tg-theme-bg-color', tg.backgroundColor || '#0A0E17');
-    }
-
-    // ===== SPLASH SCREEN =====
-    function showSplash() {
-        const splash = document.getElementById('splash');
-        splash.style.display = 'flex';
-        splash.classList.remove('fade-out');
-        document.getElementById('app').style.opacity = '0';
-        
-        setTimeout(() => {
-            splash.classList.add('fade-out');
-            document.getElementById('app').style.opacity = '1';
-            setTimeout(() => { splash.style.display = 'none'; }, 800);
-        }, 2500);
-    }
-
-    function restartSplash() {
-        showSplash();
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
-        }
-    }
-
-    // Initial splash
-    setTimeout(() => {
-        const splash = document.getElementById('splash');
-        splash.classList.add('fade-out');
-        document.getElementById('app').style.opacity = '1';
-        setTimeout(() => { splash.style.display = 'none'; }, 800);
-    }, 2500);
-
-    // ===== TAB SWITCHING =====
-    function switchTab(tabName) {
-        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-        document.getElementById('tab-' + tabName).classList.add('active');
-        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-        event.currentTarget.classList.add('active');
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
-        }
-    }
-
-    // ===== FILTER PILLS =====
-    function filterCards(el, type) {
-        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-        el.classList.add('active');
-
-        const cards = document.querySelectorAll('.model-card');
-        cards.forEach(card => {
-            if (type === 'all') {
-                card.style.display = 'block';
-            } else {
-                card.style.display = card.dataset.type === type ? 'block' : 'none';
-            }
-        });
-    }
-
-    // ===== MODEL MODAL =====
-    function openModelModal(name, type, height, size, category) {
-        document.getElementById('model-name').textContent = name;
-        document.getElementById('model-type').textContent = type + ' модель';
-        document.getElementById('model-height').textContent = height;
-        document.getElementById('model-size').textContent = size;
-        document.getElementById('modal-model').classList.add('show');
-        
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
-        }
-    }
-
-    // ===== MODALS =====
-    function openFreeModal() {
-        document.getElementById('modal-free').classList.add('show');
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
-        }
-    }
-
-    function showPaywall() {
-        document.getElementById('modal-paywall').classList.add('show');
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
-        }
-    }
-
-    function closeModal(event, id) {
-        if (event.target === event.currentTarget) {
-            document.getElementById(id).classList.remove('show');
-        }
-    }
-
-    function closeModalById(id) {
-        document.getElementById(id).classList.remove('show');
-    }
-
-    // ===== LEARN TAB TOGGLE =====
-    function toggleLearnMode(el, mode) {
-        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
-        el.classList.add('active');
-
-        if (mode === 'locked') {
-            document.getElementById('learn-locked').classList.remove('hidden');
-            document.getElementById('learn-preview').classList.add('hidden');
-        } else {
-            document.getElementById('learn-locked').classList.add('hidden');
-            document.getElementById('learn-preview').classList.remove('hidden');
-        }
-    }
-
-    // ===== COPY PROMPT =====
-    function copyPrompt(btn) {
-        const promptText = btn.previousElementSibling.textContent.trim();
-        navigator.clipboard.writeText(promptText).then(() => {
-            showToast('Скопировано!');
-            btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Скопировано';
-            setTimeout(() => {
-                btn.innerHTML = '<i class="fa-regular fa-copy mr-1"></i>Скопировать промпт';
-            }, 2000);
-        }).catch(() => {
-            const ta = document.createElement('textarea');
-            ta.value = promptText;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Скопировано!');
-        });
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
-        }
-    }
-
-    // ===== CALCULATOR =====
-    function calculatePrice() {
-        const slider = document.getElementById('articles-slider');
-        const value = parseInt(slider.value);
-        const pricePerItem = value >= 5 ? 2500 : 3500;
-        const total = pricePerItem * value;
-        const savings = value >= 5 ? (3500 - 2500) * value : 0;
-
-        document.getElementById('slider-value').textContent = value + ' шт.';
-        document.getElementById('price-per-item').textContent = pricePerItem.toLocaleString('ru-RU') + ' ₽';
-        document.getElementById('items-count').textContent = value + ' шт.';
-        document.getElementById('total-price').textContent = total.toLocaleString('ru-RU') + ' ₽';
-
-        const discountBadge = document.getElementById('discount-badge');
-        if (value >= 5) {
-            discountBadge.classList.remove('hidden');
-            document.getElementById('savings').textContent = savings.toLocaleString('ru-RU');
-            document.getElementById('price-per-item').classList.add('text-green-400');
-        } else {
-            discountBadge.classList.add('hidden');
-            document.getElementById('price-per-item').classList.remove('text-green-400');
-        }
-    }
-
-    // ===== FAQ ACCORDION =====
-    function toggleFaq(el) {
-        const answer = el.nextElementSibling;
-        const icon = el.querySelector('i');
-        const isOpen = answer.classList.contains('open');
-
-        document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
-        document.querySelectorAll('.faq-question i').forEach(i => i.style.transform = 'rotate(0deg)');
-
-        if (!isOpen) {
-            answer.classList.add('open');
-            icon.style.transform = 'rotate(180deg)';
-        }
-
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
-        }
-    }
-
-    // ===== TOAST =====
-    function showToast(message) {
-        const toast = document.getElementById('toast');
-        toast.textContent = message;
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2500);
-    }
-
-    // ===== PAYMENT =====
-    function processPayment() {
-        showToast('Перенаправление на оплату...');
-        setTimeout(() => {
-            showToast('Оплата через Telegram Stars');
-        }, 1000);
-    }
-
-    // Initialize calculator
-    calculatePrice();
-</script>
-
-</body>
-</html>
+.grad-4 { background: linear-gradient(135deg, #1a1a2e 0%, #1b2838 50%, #0d1b2a 100%); }
+.grad-5 { background: linear-gradient(135deg, #141e30 0%, #243b55 50%, #141e30 100%); }
+.grad-6 { background: linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #2d1b69 100%); }
+.grad-7 { background: linear-gradient(135deg, #1a0a0a 0%, #2d1b1b 50%, #1a0a2e 100%); }
+.grad-8 { background: linear-gradient(135deg, #0a1a0a 0%, #1b2d1b 50%, #0a2e1a 100%); }
+.grad-9 { background: linear-gradient(135deg, #1e1e3f 0%, #2a2a5a 50%, #1e1e3f 100%); }
+.grad-10 { background: linear-gradient(135deg, #2d1b4e 0%, #4a2c6e 50%, #2d1b4e 100%); }
+.grad-11 { background: linear-gradient(135deg, #1b3a4b 0%, #2d5a6e 50%, #1b3a4b 100%); }
+.grad-12 { background: linear-gradient(135deg, #3d2a1a 0%, #5a4030 50%, #3d2a1a 100%); }
+.badge-free {
+position: absolute; top: 8px; left: 8px; z-index: 5;
+background: #059669; color: #fff; font-size: 0.6rem; font-weight: 700;
+padding: 3px 8px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.refresh-btn {
+width: 28px; height: 28px; border-radius: 8px;
+background: #131A29; border: 1px solid #1E293B;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: all 0.2s;
+}
+.refresh-btn:active { transform: scale(0.9); }
+.refresh-btn i { color: #3B82F6; font-size: 0.7rem; }
+
+
+MiddAmu
+
+MiddAmu
+
+
+
+
+
+
+Базовый
+
+
+Полный доступ
+
+
+
+Экономьте до 90% на фотосессиях
+40 моделей в 5 позах без студий и фотографов
+Открыть всё
+
+Все (60)
+Модели: Азия (12)
+Модели: Славянские (12)
+Plus-Size (8)
+Мужские (8)
+Локации (20)
+
+Амина
+
+БЕСПЛАТНО
+Амина
+5 поз • 168 см • 44-46
+
+Зарина
+
+
+
+MIDDAMU PREVIEW
+
+Зарина
+5 поз • 172 см • 42-44
+
+Ли На
+
+
+
+MIDDAMU PREVIEW
+
+Ли На
+5 поз • 165 см • 44-46
+
+Юки
+
+
+
+MIDDAMU PREVIEW
+
+Юки
+5 поз • 170 см • 42-44
+
+Елена
+
+
+
+MIDDAMU PREVIEW
+
+Елена
+5 поз • 175 см • 44-46
+
+Виктория
+
+
+
+MIDDAMU PREVIEW
+
+Виктория
+5 поз • 178 см • 42-44
+
+Анастасия
+
+
+
+MIDDAMU PREVIEW
+
+Анастасия
+5 поз • 173 см • 46-48
+
+Мария
+
+
+
+MIDDAMU PREVIEW
+
+Мария
+5 поз • 170 см • 44-46
+
+Дарья
+
+
+
+MIDDAMU PREVIEW
+
+Дарья
+5 поз • 170 см • 50-52
+
+Ольга
+
+
+
+MIDDAMU PREVIEW
+
+Ольга
+5 поз • 168 см • 52-54
+
+Светлана
+
+
+
+MIDDAMU PREVIEW
+
+Светлана
+5 поз • 172 см • 54-56
+
+Ирина
+
+
+
+MIDDAMU PREVIEW
+
+Ирина
+5 поз • 169 см • 50-52
+
+Тимур
+
+
+
+MIDDAMU PREVIEW
+
+Тимур
+5 поз • 185 см • 48-50
+
+Александр
+
+
+
+MIDDAMU PREVIEW
+
+Александр
+5 поз • 182 см • 50-52
+
+Дмитрий
+
+
+
+MIDDAMU PREVIEW
+
+Дмитрий
+5 поз • 188 см • 48-50
+
+Руслан
+
+
+
+MIDDAMU PREVIEW
+
+Руслан
+5 поз • 180 см • 52-54
+
+
+БЕСПЛАТНО
+Минималистичная студия #1
+Белый фон • HD
+
+
+
+
+MIDDAMU PREVIEW
+
+Улицы города #1
+Урбан • HD
+
+
+
+
+MIDDAMU PREVIEW
+
+Домашний интерьер #1
+Уют • HD
+
+
+
+
+MIDDAMU PREVIEW
+
+Кофейня #1
+Lifestyle • HD
+
+
+
+
+MIDDAMU PREVIEW
+
+Природа #1
+Дневной свет • HD
+
+
+Бесплатный доступ открыт для всех
+Изучайте уроки и копируйте готовые промпты для маркетплейсов
+ Видеоуроки для селлеров
+
+
+
+
+
+
+Урок 1: Как правильно подготовить и вырезать одежду
+3 мин • Бесплатный урок
+
+
+
+
+
+
+Урок 2: Настройка света, теней и посадки на AI-модель
+4 мин • Бесплатный урок
+
+
+
+
+
+
+Урок 3: Оживление модели в видео для WB, Ozon и Uzum
+5 мин • Бесплатный урок
+
+
+ Библиотека промптов
+
+
+Промпт #1 — Студийная съёмка
+Professional studio photography, soft box lighting, model wearing [ITEM], clean light-grey background, fashion e-commerce, high resolution, sharp details, photorealistic
+Скопировать промпт
+
+
+Промпт #2 — Уличная локация
+Urban street fashion photography, golden hour lighting, model wearing [ITEM], modern city background with soft bokeh, lifestyle editorial, natural colors, photorealistic
+Скопировать промпт
+
+
+Промпт #3 — Оживление модели в видео
+The model walks smoothly forward toward the camera like on a fashion runway, subtle natural fabric movement, confident gentle smile, commercial studio lighting
+Скопировать промпт
+
+
+ Бонус для старта генераций
+
+
+
+🎁
+Givon AI — Партнёрский бонус
+Заберите стартовые токены на генерацию в Givon AI (работает без VPN и зарубежных карт) и примеряйте одежду на наших моделей
+ Перейти в Givon AI
+
+Нужны все 40 консистентных моделей в 4K?
+Откройте полный каталог без водяных знаков навсегда
+ Открыть полный доступ — 2 900 ₽
+
+
+Нет времени разбираться?
+Отснимем вашу коллекцию за 24 часа
+ Калькулятор стоимости
+
+
+
+Количество артикулов:
+1 шт.
+
+
+
+1
+5
+10
+15
+20
+
+
+
+
+Цена за артикул:
+3 500 ₽
+
+
+Количество:
+1 шт.
+
+
+
+Итого:
+3 500 ₽
+
+
+
+ Выгода: 0 ₽
+
+
+
+Что входит в каждый артикул:
+
+
+
+AI-модель, подобранная под вашу ЦА
+
+
+
+5 коммерческих поз + видео-обложка товара
+
+
+
+Профессиональная ретушь и сохранение текстуры ткани
+
+
+
+Формат 3:4 в 4K для WB, Ozon и Uzum Market
+
+
+
+Готовность коллекции за 24 часа
+
+
+Отправить фото товара менеджеру
+Ответим в Telegram в течение 15 минут
+ Частые вопросы
+
+
+
+
+Чем ваши модели лучше обычной генерации в ChatGPT?
+
+
+
+
+В отличие от ChatGPT, наши модели обеспечивают полную консистентность лица — одно и то же лицо во всех 5 позах. Мы сохраняем точную геометрию и текстуру вашей одежды без искажений, а каждая модель проходит ручную проверку качества в 4K.
+
+
+
+
+
+Подойдут ли фото для Wildberries, Ozon и Uzum Market?
+
+Да! Все фотографии создаются в вертикальном формате 3:4 и высоком 4K-разрешении без сжатия. Это полностью соответствует требованиям WB, Ozon и Uzum Market. После оплаты все водяные знаки исчезают.
+
+
+
+
+
+Как я получу файлы после оплаты?
+
+
+
+
+Сразу после оплаты доступ ко всем моделям и локациям открывается мгновенно прямо внутри этого приложения. Водяные знаки исчезают, и вы можете скачивать любые HD-оригиналы в один клик 24/7, включая все будущие обновления каталога.
+
+
+
+
+
+Нужен ли мне VPN или зарубежная карта для работы?
+
+
+
+
+Нет! Всё работает без VPN и зарубежных карт. Оплата самого приложения проходит через Telegram Stars / Tribute в вашей местной валюте (рубли, сумы, тенге), а для генерации одежды мы даём доступ к сервису Givon AI с оплатой обычными картами.
+
+
+
+
+
+Что делать, если я не хочу делать карточки сам?
+
+
+
+
+Воспользуйтесь услугой «Под ключ»! Просто отправьте фото товара нашему менеджеру в Telegram — мы подберём модель, локацию и позы, отснимем всю коллекцию за 24 часа и отдадим готовые слайды и видео-обложку для маркетплейсов.
+
+
+
+Остались вопросы?
+ Написать в поддержку
+
+
+
+
+Каталог
+
+
+
+
+Обучение
+
+
+
+
+Под ключ
+
+
+
+
+FAQ
+
+
+
+Тестовая студийная локация
+×
+
+
+
+Минималистичная студия #1
+Бесплатный HD-фон для теста виртуальной примерки
+Скачать тестовый фон
+
+
+Имя модели
+<p id="model-type" class="text-[10px] text-slate-400">Тип модели
+
+×
+Рост
+168 см
+Размер
+44-46
+Качество
+4K • 3:4
+5 ракурсов модели:
+Открыть все 5 поз — 2 900 ₽
+
+
+
+×
+
+
+Ракурс
+
+Скачать HD
+
+
+
+Полный доступ
+×
+
+
+2 900 ₽
+Единоразовая оплата • Навсегда
+
+40 консистентных моделей в 5 позах каждая (азиатские, славянские, plus-size, мужские)
+
+
+
+20 локаций — студия, город, природа, интерьер, кофейня
+
+
+
+4K HD-файлы без водяных знаков в формате 3:4 для маркетплейсов
+
+
+
+Мгновенное скачивание прямо внутри приложения + все будущие модели
+
+
+
+Оплатить через Telegram Stars
+
+
+Оплатить через Tribute
+Мгновенный доступ после оплаты
+// ===== БАЗА ФОТОГРАФИЙ МОДЕЛЕЙ =====
+const modelGalleries = {
+'Амина': [
+{ label: '1. Анфас', file: 'amina-1.jpg%20%D0%BF%D0%BE%D0%B7%D0%B0%20%D0%B0%D0%BD%D1%84%D0%B0%D1%81.png', downloadName: 'Amina_1_Anfas.png' },
+{ label: '2. Полуоборот 45°', file: 'amina-2.jpg%20%D0%BF%D0%BE%D0%BB%D1%83%D0%BE%D0%B1%D0%BE%D1%80%D0%BE%D1%82%2045%D0%B3%D1%80%D0%B0%D0%B4%D1%83%D1%81%D0%BE%D0%B2.png', downloadName: 'Amina_2_45deg.png' },
+{ label: '3. В движении', file: 'amina-3.jpg%20%D0%B2%20%D0%B4%D0%B2%D0%B8%D0%B6%D0%B5%D0%BD%D0%B8%D0%B8.png', downloadName: 'Amina_3_Motion.png' },
+{ label: '4. Со спины', file: 'amina-4.jpg%20%D0%BF%D0%BE%D0%B7%D0%B0%20%D1%81%D0%BE%20%D1%81%D0%BF%D0%B8%D0%BD%D1%8B.png', downloadName: 'Amina_4_Back.png' },
+{ label: '5. Портрет по пояс', file: 'amina-5.png', downloadName: 'Amina_5_WaistUp.png', wide: true }
+]
+};
+// ===== TELEGRAM WEB APP INIT =====
+if (window.Telegram && window.Telegram.WebApp) {
+const tg = window.Telegram.WebApp;
+tg.expand();
+tg.ready();
+document.body.style.setProperty('--tg-theme-bg-color', tg.backgroundColor || '#0A0E17');}
+// ===== SPLASH SCREEN =====
+function showSplash() {
+const splash = document.getElementById('splash');
+splash.style.display = 'flex';
+splash.classList.remove('fade-out');
+document.getElementById('app').style.opacity = '0';
+setTimeout(() => {
+splash.classList.add('fade-out');
+document.getElementById('app').style.opacity = '1';
+setTimeout(() => { splash.style.display = 'none'; }, 800);
+}, 2500);
+}
+function restartSplash() {
+showSplash();
+if (window.Telegram && window.Telegram.WebApp) {
+window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+}
+}
+setTimeout(() => {
+const splash = document.getElementById('splash');
+splash.classList.add('fade-out');
+document.getElementById('app').style.opacity = '1';
+setTimeout(() => { splash.style.display = 'none'; }, 800);
+}, 2500);
+// ===== TAB SWITCHING =====
+function switchTab(tabName, btnEl) {
+document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+document.getElementById('tab-' + tabName).classList.add('active');
+document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+if (btnEl) btnEl.classList.add('active');
+if (window.Telegram && window.Telegram.WebApp) {
+window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+}
+}
+// ===== FILTER PILLS =====
+function filterCards(el, type) {
+document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+el.classList.add('active');
+const cards = document.querySelectorAll('.model-card');
+cards.forEach(card => {
+if (type === 'all') {
+card.style.display = 'block';
+} else {
+card.style.display = card.dataset.type === type ? 'block' : 'none';
+}
+});
+}
+// ===== ZOOM IMAGE =====
+function openZoom(src, caption, downloadName) {
+document.getElementById('zoom-img').src = src;
+document.getElementById('zoom-caption').textContent = caption;
+const dl = document.getElementById('zoom-download');
+dl.href = src;
+dl.setAttribute('download', downloadName);
+document.getElementById('modal-zoom').classList.add('show');
+}
+// ===== MODEL MODAL (5 POSES) =====
+function openModelModal(name, type, height, size, category, isFree) {
+document.getElementById('model-name').textContent = name;
+document.getElementById('model-type').textContent = type + ' модель';
+document.getElementById('model-height').textContent = height;
+document.getElementById('model-size').textContent = size;
+const container = document.getElementById('poses-container');
+const ctaBox = document.getElementById('model-modal-cta');
+container.innerHTML = '';
+if (modelGalleries[name]) {
+modelGalleries[name].forEach((pose, idx) => {
+const card = document.createElement('div');
+card.className = 'pose-card grad-' + ((idx % 4) + 1) + (pose.wide ? ' wide-card' : '');
+card.innerHTML = <img src="${pose.file}" alt="${pose.label}" onclick="openZoom('${pose.file}', '${name} — ${pose.label}', '${pose.downloadName}')" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"> <div style="display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px;"> <i class="fa-solid fa-camera text-xl text-slate-500 mb-1"></i> <span class="text-[10px] text-slate-400">Скоро будет загружено</span> </div> <a href="${pose.file}" download="${pose.downloadName}" onclick="event.stopPropagation(); showToast('Скачивание ${pose.label}...')" class="pose-dl-btn" title="Скачать HD"> <i class="fa-solid fa-download"></i> </a> <div class="pose-label">${pose.label}</div>;
+container.appendChild(card);
+});
+ctaBox.innerHTML = `
+Тестовая модель доступна бесплатно
+Нажмите на любое фото для увеличения или на значок скачивания
+Открыть ещё 39 моделей — 2 900 ₽
+
+; } else { const defaultPoses = [ { label: '1. Анфас', icon: 'fa-user' }, { label: '2. Полуоборот 45°', icon: 'fa-user' }, { label: '3. В движении', icon: 'fa-person-walking' }, { label: '4. Со спины', icon: 'fa-user' }, { label: '5. Портрет по пояс', icon: 'fa-id-badge', wide: true } ]; defaultPoses.forEach((pose, idx) => { const card = document.createElement('div'); card.className = 'pose-card grad-' + ((idx % 4) + 1) + (pose.wide ? ' wide-card' : ''); card.innerHTML = 
+
+
+
+
+${pose.label}
+`;
+container.appendChild(card);
+});
+ctaBox.innerHTML = <button onclick="showPaywall()" class="w-full bg-brand-electric text-white py-3 rounded-xl text-sm font-semibold"> <i class="fa-solid fa-unlock mr-2"></i>Получить все 5 поз — 2 900 ₽ </button>;
+}
+document.getElementById('modal-model').classList.add('show');
+if (window.Telegram && window.Telegram.WebApp) {
+window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+}
+}
+// ===== MODALS =====
+function openFreeModal() {
+document.getElementById('modal-free').classList.add('show');
+if (window.Telegram && window.Telegram.WebApp) {
+window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+}
+}
+function showPaywall() {
+document.getElementById('modal-paywall').classList.add('show');
+if (window.Telegram && window.Telegram.WebApp) {
+window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+}
+}
+function closeModal(event, id) {
+if (event.target === event.currentTarget) {
+document.getElementById(id).classList.remove('show');
+}
+}
+function closeModalById(id) {
+document.getElementById(id).classList.remove('show');
+}
+// ===== COPY PROMPT =====
+function copyPrompt(btn) {
+const promptText = btn.previousElementSibling.textContent.trim();
+navigator.clipboard.writeText(promptText).then(() => {
+showToast('Скопировано!');
+btn.innerHTML = 'Скопировано';
+setTimeout(() => {
+btn.innerHTML = 'Скопировать промпт';
+}, 2000);
+}).catch(() => {
+const ta = document.createElement('textarea');
+ta.value = promptText;
+document.body.appendChild(ta);
+ta.select();
+document.execCommand('copy');
+document.body.removeChild(ta);
+showToast('Скопировано!');
+});
+if (window.Telegram && window.Telegram.WebApp) {
+window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+}
+}
+// ===== CALCULATOR =====
+function calculatePrice() {
+const slider = document.getElementById('articles-slider');
+const value = parseInt(slider.value);
+const pricePerItem = value >= 5 ? 2500 : 3500;
+const total = pricePerItem * value;
+const savings = value >= 5 ? (3500 - 2500) * value : 0;
+document.getElementById('slider-value').textContent = value + ' шт.';
+document.getElementById('price-per-item').textContent = pricePerItem.toLocaleString('ru-RU') + ' ₽';
+document.getElementById('items-count').textContent = value + ' шт.';
+document.getElementById('total-price').textContent = total.toLocaleString('ru-RU') + ' ₽';
+const discountBadge = document.getElementById('discount-badge');
+if (value >= 5) {
+discountBadge.classList.remove('hidden');
+document.getElementById('savings').textContent = savings.toLocaleString('ru-RU');
+document.getElementById('price-per-item').classList.add('text-green-400');
+} else {
+discountBadge.classList.add('hidden');
+document.getElementById('price-per-item').classList.remove('text-green-400');
+}
+}
+// ===== FAQ ACCORDION =====
+function toggleFaq(el) {
+const answer = el.nextElementSibling;
+const icon = el.querySelector('i');
+const isOpen = answer.classList.contains('open');
+document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+document.querySelectorAll('.faq-question i').forEach(i => i.style.transform = 'rotate(0deg)');
+if (!isOpen) {
+answer.classList.add('open');
+icon.style.transform = 'rotate(180deg)';
+}
+if (window.Telegram && window.Telegram.WebApp) {
+window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+}
+}
+// ===== TOAST =====
+function showToast(message) {
+const toast = document.getElementById('toast');
+toast.textContent = message;
+toast.classList.add('show');
+setTimeout(() => toast.classList.remove('show'), 2500);
+}
+// ===== PAYMENT =====
+function processPayment() {
+showToast('Перенаправление на оплату...');
+setTimeout(() => {
+showToast('Оплата через Telegram Stars');
+}, 1000);
+}
+calculatePrice();
+
+
+
