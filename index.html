@@ -217,6 +217,14 @@ cursor: pointer; transition: all 0.2s;
 .refresh-btn i { color: #3B82F6; font-size: 0.7rem; }
 
 
+
+
+
+
+
+
+
+
 MiddAmu
 
 MiddAmu
@@ -522,6 +530,8 @@ Givon AI — Партнёрский бонус
 
 
 
+
+
 Что входит в каждый артикул:
 
 
@@ -545,6 +555,8 @@ AI-модель, подобранная под вашу ЦА
 Готовность коллекции за 24 часа
 
 
+
+
 Отправить фото товара менеджеру
 Ответим в Telegram в течение 15 минут
  Частые вопросы
@@ -564,6 +576,9 @@ AI-модель, подобранная под вашу ЦА
 
 
 Подойдут ли фото для Wildberries, Ozon и Uzum Market?
+
+
+
 
 Да! Все фотографии создаются в вертикальном формате 3:4 и высоком 4K-разрешении без сжатия. Это полностью соответствует требованиям WB, Ozon и Uzum Market. После оплаты все водяные знаки исчезают.
 
@@ -599,6 +614,7 @@ AI-модель, подобранная под вашу ЦА
 
 
 Воспользуйтесь услугой «Под ключ»! Просто отправьте фото товара нашему менеджеру в Telegram — мы подберём модель, локацию и позы, отснимем всю коллекцию за 24 часа и отдадим готовые слайды и видео-обложку для маркетплейсов.
+
 
 
 
@@ -638,8 +654,7 @@ FAQ
 
 
 Имя модели
-<p id="model-type" class="text-[10px] text-slate-400">Тип модели
-
+Тип модели
 ×
 Рост
 168 см
@@ -655,7 +670,8 @@ FAQ
 ×
 
 
-Ракурс
+<
+span id="zoom-caption" class="text-xs font-medium text-white">Ракурс
 
 Скачать HD
 
@@ -704,17 +720,23 @@ if (window.Telegram && window.Telegram.WebApp) {
 const tg = window.Telegram.WebApp;
 tg.expand();
 tg.ready();
-document.body.style.setProperty('--tg-theme-bg-color', tg.backgroundColor || '#0A0E17');}
+document.body.style.setProperty('--tg-theme-bg-color', tg.backgroundColor || '#0A0E17');
+}
 // ===== SPLASH SCREEN =====
 function showSplash() {
 const splash = document.getElementById('splash');
+const app = document.getElementById('app');
+if (splash) {
 splash.style.display = 'flex';
 splash.classList.remove('fade-out');
-document.getElementById('app').style.opacity = '0';
+}
+if (app) {
+app.style.opacity = '0';
+}
 setTimeout(() => {
-splash.classList.add('fade-out');
-document.getElementById('app').style.opacity = '1';
-setTimeout(() => { splash.style.display = 'none'; }, 800);
+if (splash) splash.classList.add('fade-out');
+if (app) app.style.opacity = '1';
+setTimeout(() => { if (splash) splash.style.display = 'none'; }, 800);
 }, 2500);
 }
 function restartSplash() {
@@ -725,9 +747,10 @@ window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
 }
 setTimeout(() => {
 const splash = document.getElementById('splash');
-splash.classList.add('fade-out');
-document.getElementById('app').style.opacity = '1';
-setTimeout(() => { splash.style.display = 'none'; }, 800);
+const app = document.getElementById('app');
+if (splash) splash.classList.add('fade-out');
+if (app) app.style.opacity = '1';
+setTimeout(() => { if (splash) splash.style.display = 'none'; }, 800);
 }, 2500);
 // ===== TAB SWITCHING =====
 function switchTab(tabName, btnEl) {
@@ -880,6 +903,7 @@ window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
 // ===== TOAST =====
 function showToast(message) {
 const toast = document.getElementById('toast');
+if (!toast) return;
 toast.textContent = message;
 toast.classList.add('show');
 setTimeout(() => toast.classList.remove('show'), 2500);
@@ -892,6 +916,3 @@ showToast('Оплата через Telegram Stars');
 }, 1000);
 }
 calculatePrice();
-
-
-
